@@ -37,6 +37,33 @@ def get_ffmpeg():
         return None
 
 FF = get_ffmpeg()
+
+# İnternetten ezan sesi indirme: ezanlar.txt içindeki "isim|bağlantı" satırları
+# İndirilen dosya ana klasöre isim.mp3 olarak kaydedilir, aşağıdaki tarama onu müezzin olarak ekler
+import urllib.request
+MAX_MB = 12
+if os.path.exists('ezanlar.txt'):
+    for line in open('ezanlar.txt', encoding='utf-8').read().splitlines():
+        line = line.strip()
+        if not line or line.startswith('#') or '|' not in line:
+            continue
+        name, url = [x.strip() for x in line.split('|', 1)]
+        name = re.sub(r'[\\/:*?"<>|]', '', name)
+        target = name + '.mp3'
+        if not name or os.path.exists(target):
+            continue
+        try:
+            rq = urllib.request.Request(url, headers={'User-Agent': 'Mozilla/5.0'})
+            data = urllib.request.urlopen(rq, timeout=60).read(MAX_MB * 1024 * 1024 + 1)
+            if len(data) > MAX_MB * 1024 * 1024:
+                raise ValueError('dosya %d MB üstünde' % MAX_MB)
+            if len(data) < 20000 or not (data[:3] == b'ID3' or (data[0] == 0xFF and (data[1] & 0xE0) == 0xE0)):
+                raise ValueError('geçerli bir mp3 değil')
+            open(target, 'wb').write(data)
+            print('INDIRILDI:', target, len(data) // 1024, 'KB')
+        except Exception as e:
+            print('INDIRILEMEDI:', name, e)
+
 res_list = []
 for f in sorted(os.listdir('.')):
     if f.lower().endswith('.mp3'):
