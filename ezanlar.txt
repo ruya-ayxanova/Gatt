@@ -1,0 +1,7 @@
+# Her satır: isim|mp3 bağlantısı
+# İsim Latin harfleriyle olsun (ör. Mekke, Medine). Bu isim müezzin listesinde görünür.
+# Aynı isimli mp3 reponun ana klasöründe varsa tekrar indirilmez.
+# Bağlantı doğrudan .mp3 dosyasına gitmeli (web sayfasına değil).
+#
+# Örnek (başındaki # işaretini kaldırın ve kendi bağlantınızı yazın):
+# Ornek Ezan|https://ornek.com/ezan.mp3
